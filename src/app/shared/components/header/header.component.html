@@ -1,0 +1,43 @@
+<header class="bg-white shadow-sm py-2 px-4 md:px-8">
+  <div class="flex items-center justify-end gap-6">
+    <!-- Logo only when not logged in -->
+    <div *ngIf="!currentUser" class="flex items-center gap-2">
+      <div
+        class="w-11 h-11 rounded-lg bg-pink-500 flex items-center justify-center font-bold text-white"
+      >
+        P
+      </div>
+      <div class="font-extrabold text-lg text-gray-800">PumPum</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex items-center gap-4">
+      <!-- When logged out -->
+      <ng-container *ngIf="!currentUser">
+        <a
+          routerLink="/auth/login"
+          class="text-gray-600 hover:text-gray-800 text-sm md:text-base"
+          >Login</a
+        >
+        <a
+          routerLink="/auth/register"
+          class="text-gray-600 hover:text-gray-800 text-sm md:text-base"
+          >Register</a
+        >
+      </ng-container>
+
+      <!-- When logged in -->
+      <ng-container *ngIf="currentUser">
+        <span class="text-gray-700 font-medium">
+          Hi, {{ currentUser.first_name }} {{ currentUser.last_name }}
+        </span>
+        <button
+          (click)="logout()"
+          class="px-3 py-1 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium flex items-center gap-2"
+        >
+          Logout <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </ng-container>
+    </nav>
+  </div>
+</header>

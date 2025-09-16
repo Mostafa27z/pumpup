@@ -1,0 +1,59 @@
+<div class="flex min-h-screen bg-gray-100 z-50">
+  <!-- Sidebar (mobile & desktop) -->
+  <div
+    class="fixed inset-y-0 left-0 w-64 bg-white shadow-lg transform transition-transform duration-300 z-40
+           md:translate-x-0"
+    [class.-translate-x-full]="!sidebarOpen"
+  >
+    <div class="p-4 border-b flex items-center justify-between md:justify-start">
+      <h2 class="text-lg font-bold text-pink-500">PumPum</h2>
+      <!-- Close button only for mobile -->
+      <button class="md:hidden text-gray-600" (click)="toggleSidebar()">
+        <i class="fas fa-times text-xl"></i>
+      </button>
+    </div>
+    <nav class="p-4 space-y-2">
+      <a
+        *ngFor="let item of navItems"
+        [routerLink]="item.route"
+        routerLinkActive="bg-pink-100 text-pink-600"
+        class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-pink-50 transition"
+        (click)="closeSidebarOnMobile()"
+      >
+        <i [class]="item.icon"></i>
+        <span>{{ item.title }}</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Overlay for mobile -->
+  <div
+    class="fixed inset-0 bg-[rgba(0,0,0,0.3)] bg-opacity-40 z-30 md:hidden"
+    *ngIf="sidebarOpen"
+    (click)="toggleSidebar()"
+  ></div>
+
+  <!-- Content -->
+  <div class="flex-1 flex flex-col ml-0 md:ml-64 transition-all">
+    <!-- Topbar -->
+    <header class="bg-white shadow px-4 py-3 flex items-center justify-between">
+      <button class="md:hidden text-gray-600" (click)="toggleSidebar()">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+      <h1 class="text-lg font-semibold text-gray-800">Customer Area</h1>
+      <div class="flex items-center gap-4">
+        <button class="text-gray-600 hover:text-gray-800">
+          <i class="fas fa-bell"></i>
+        </button>
+        <button class="text-gray-600 hover:text-gray-800">
+          <i class="fas fa-user-circle text-2xl"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="flex-1 p-6">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

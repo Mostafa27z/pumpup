@@ -1,1 +1,68 @@
 /* You can add global styles to this file, and also import other style files */
+/* Palette (extracted from provided image) */
+$color-primary: #E1C7CC; // light pink (background/soft)
+$color-accent:  #C2AAAF; // muted pink (cards / accents)
+$color-action:  #F9BBD0; // call-to-action pink (buttons)
+$color-text:    #2E2C2F; // dark text
+$color-muted:   #957F74; // subtle muted
+$color-bg:      #FDFDFD; // off-white page bg
+
+/* Typography / base */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+@import "tailwindcss";
+:root {
+  --primary: #{$color-primary};
+  --accent:  #{$color-accent};
+  --action:  #{$color-action};
+  --text:    #{$color-text};
+  --muted:   #{$color-muted};
+  --bg:      #{$color-bg};
+}
+
+* { box-sizing: border-box; }
+html,body { height:100%; }
+body {
+  margin:0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* global container */
+.container {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+}
+
+/* Buttons */
+.btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+.btn-primary {
+  background: var(--action);
+  color: var(--text);
+  box-shadow: 0 6px 18px rgba(201,140,151,0.12);
+}
+
+/* Card */
+.card {
+  background: linear-gradient(180deg, rgba(225,199,204,0.6), rgba(194,170,175,0.6));
+  border-radius: 18px;
+  padding: 1rem;
+}
+
+/* small helpers */
+.row { display:flex; gap:1rem; align-items:center; }
+.col { flex:1; }
+.text-muted { color: var(--muted); }
+.h1 { font-size: 2rem; font-weight:800; margin:1rem 0; }
+
