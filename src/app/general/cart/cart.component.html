@@ -1,0 +1,73 @@
+<!-- Overlay -->
+<div class="cart-overlay p-4" *ngIf="isOpen" (click)="toggleCart()"></div>
+
+<!-- Cart Popup -->
+<div class="cart-popup h-[calc(100vh-50px)] mt-[22px] mb-[22px] overflow-y-auto card animate-fadeInRight" *ngIf="isOpen">
+  <!-- Header -->
+  <div class="cart-header row">
+    <h3 class="col">
+      <i class="fas fa-shopping-cart"></i> My Cart
+    </h3>
+    <button class="btn btn-primary" (click)="toggleCart()">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-muted">Loading...</div>
+
+  <!-- Items -->
+  <div *ngIf="!loading && cart && cart.items.length > 0; else emptyCart">
+    <div class="cart-items">
+      <div class="cart-item row" *ngFor="let item of cart.items">
+        <img
+          [src]="getItemImage(item)"
+          alt="Product image"
+          class="w-16 h-16 object-cover rounded"
+        />
+
+        <div class="col">
+          <h4>{{ getItemName(item) }}</h4>
+          <div class="text-muted">{{ getItemPrice(item) }} $</div>
+
+          <div class="quantity-controls row">
+            <button class="btn btn-primary" (click)="updateQuantity(item, -1)">
+              <i class="fas fa-minus"></i>
+            </button>
+            <span>{{ item.quantity }}</span>
+            <button class="btn btn-primary" (click)="updateQuantity(item, 1)">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="cart-actions">
+          <button class="btn btn-primary" (click)="removeItem(item)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="cart-footer">
+      <div class="row">
+        <strong>Total:</strong>
+        <span>{{ cart?.total }} $</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" (click)="clearCart()">
+          <i class="fas fa-trash-alt"></i> Clear Cart
+        </button>
+        <button class="btn btn-primary">
+          <i class="fas fa-credit-card"></i> Checkout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty Cart -->
+  <ng-template #emptyCart>
+    <div class="text-muted">Your cart is empty</div>
+  </ng-template>
+</div>

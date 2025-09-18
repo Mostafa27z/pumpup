@@ -57,7 +57,7 @@ export class RegisterComponent {
           const isCustomer = user.roles.some((r) => r.name === 'customer');
 
           if (isCustomer) {
-            this.router.navigate(['/customer/dashboard']);
+            this.router.navigate(['/']);
           } else {
             this.router.navigate(['/']); // fallback لو مش Customer
           }

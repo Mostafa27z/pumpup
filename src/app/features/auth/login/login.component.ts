@@ -55,7 +55,7 @@ export class LoginComponent {
       if (hasVendorRole) {
         this.router.navigate(['/vendor/dashboard']);
       } else if (hasCustomerRole) {
-        this.router.navigate(['/customer/dashboard']);
+        this.router.navigate(['/']);
       } else {
         this.router.navigate(['/']); // fallback لو ملوش دور معروف
       }

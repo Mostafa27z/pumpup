@@ -11,6 +11,10 @@ import { VendorDashboardComponent } from './features/vendor/dashboard/dashboard.
 import { ForbiddenComponent } from './core/components/forbidden/forbidden.component';
 import { RoleGuard } from './core/guards/role.guard';
 import { NotFoundComponent } from './core/components/not-found/not-found.component';
+import { HomeComponent } from './general/home/home.component';
+import { AboutComponent } from './general/about/about.component';
+import { ContactComponent } from './general/contact/contact.component';
+import { ShopComponent } from './general/shop/shop.component';
 
 export const routes: Routes = [
   { path: 'auth/login', component: LoginComponent },
@@ -42,8 +46,11 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
-
+{ path: '', component:HomeComponent},
+{ path: 'about', component:AboutComponent},
+{ path: 'contact', component:ContactComponent},
+{ path: 'shop', component:ShopComponent},
   { path: 'forbidden', component: ForbiddenComponent },
-  { path: '', redirectTo: 'auth/login', pathMatch: 'full' },
+  
   { path: '**', component: NotFoundComponent },
 ];

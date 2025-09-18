@@ -1,0 +1,444 @@
+<app-inner-layout></app-inner-layout>
+
+<div class="shop-container min-h-screen bg-gray-50">
+  <!-- Mobile Filter Toggle -->
+  <div class="md:hidden bg-white shadow-sm border-b sticky top-0 z-40">
+    <div class="flex items-center justify-between p-4">
+      <h2 class="text-lg font-semibold">
+        {{ selectedCategory?.name || 'All Products' }}
+      </h2>
+      <button 
+        (click)="toggleMobileFilters()"
+        class="flex items-center space-x-2 px-3 py-2 bg-gray-100 rounded-lg">
+        <i class="fas fa-filter text-sm"></i>
+        <span class="text-sm">Filters</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="flex flex-col md:flex-row">
+    <!-- Mobile Overlay -->
+    <div 
+      *ngIf="showMobileFilters"
+      class="fixed inset-0 bg-black bg-opacity-50 z-50 md:hidden"
+      (click)="toggleMobileFilters()">
+    </div>
+
+    <!-- Sidebar -->
+<aside class="sidebar w-full md:w-80 lg:w-96 bg-white shadow-lg md:shadow-md fixed md:sticky top-0 left-0 h-full md:h-screen z-50 md:z-auto transition-transform duration-300 ease-in-out md:transition-none md:translate-x-0"
+       [class.translate-x-0]="showMobileFilters"
+       [class.-translate-x-full]="!showMobileFilters">
+  
+  <!-- Mobile Close Button -->
+  <div class="md:hidden flex items-center justify-between p-4 border-b bg-gray-50">
+    <h3 class="font-semibold text-lg">Filters</h3>
+    <button 
+      (click)="toggleMobileFilters()"
+      class="p-2 hover:bg-gray-200 rounded-full">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+      <div class="p-4 md:p-6 h-full overflow-y-auto">
+        <!-- Search Bar -->
+        <div class="mb-6">
+          <div class="relative">
+            <input 
+              type="text" 
+              placeholder="Search products..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearchChange()"
+              class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div class="category-card">
+          <h3 class="category-title text-lg font-semibold mb-4 text-gray-800">Categories</h3>
+          
+          <!-- All Products Button -->
+          <button 
+            (click)="filterByCategory(null)" 
+            class="category-btn w-full flex justify-between items-center px-4 py-3 mb-2 rounded-lg hover:bg-gray-100 transition-colors duration-200"
+            [class.bg-blue-50]="!selectedCategory"
+            [class.border-blue-200]="!selectedCategory"
+            [class.text-blue-700]="!selectedCategory">
+            <span class="font-medium">All Products</span>
+            <span class="text-sm bg-gray-200 px-2 py-1 rounded-full"
+                  [class.bg-blue-200]="!selectedCategory"
+                  [class.text-blue-700]="!selectedCategory">
+              {{ totalProductCount }}
+            </span>
+          </button>
+
+          <!-- Categories List with Scroll -->
+          <div class="category-list max-h-96 overflow-y-auto space-y-2 pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+            <button 
+              *ngFor="let category of categories; trackBy: trackByCategoryId"
+              (click)="filterByCategory(category)" 
+              class="category-btn w-full flex justify-between items-center px-4 py-3 rounded-lg hover:bg-gray-100 transition-colors duration-200 text-left"
+              [class.bg-blue-50]="selectedCategory?.id === category.id"
+              [class.border-blue-200]="selectedCategory?.id === category.id"
+              [class.text-blue-700]="selectedCategory?.id === category.id">
+              <span class="font-medium truncate pr-2">{{ category.name }}</span>
+              <span class="text-sm bg-gray-200 px-2 py-1 rounded-full flex-shrink-0"
+                    [class.bg-blue-200]="selectedCategory?.id === category.id"
+                    [class.text-blue-700]="selectedCategory?.id === category.id">
+                {{ getProductCountByCategory(category) }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Price Range Filter -->
+        <div class="mt-8">
+          <h3 class="font-semibold text-lg mb-4 text-gray-800">Price Range</h3>
+          <div class="space-y-3">
+            <div class="flex items-center space-x-3">
+              <input 
+                type="number" 
+                placeholder="Min"
+                [(ngModel)]="minPrice"
+                (input)="onPriceChange()"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <span class="text-gray-500">-</span>
+              <input 
+                type="number" 
+                placeholder="Max"
+                [(ngModel)]="maxPrice"
+                (input)="onPriceChange()"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            </div>
+            <button 
+              (click)="clearPriceFilter()"
+              class="text-sm text-blue-600 hover:text-blue-800">
+              Clear price filter
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Products Section -->
+    <main class="products-section flex-1 p-4 md:p-6 min-h-screen">
+      <!-- Products Header -->
+      <div class="products-header flex flex-col sm:flex-row sm:justify-between sm:items-center mb-6 space-y-2 sm:space-y-0">
+        <h2 class="text-xl md:text-2xl font-bold text-gray-800">
+          {{ selectedCategory?.name || 'All Products' }}
+        </h2>
+        <div class="flex items-center space-x-4">
+          <p class="text-gray-600">{{ filteredProducts.length }} products found</p>
+          
+          <!-- Sort Dropdown -->
+          <select 
+            [(ngModel)]="sortBy"
+            (change)="onSortChange()"
+            class="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option value="name">Name A-Z</option>
+            <option value="price_low">Price: Low to High</option>
+            <option value="price_high">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="flex justify-center items-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="products-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6" 
+           *ngIf="filteredProducts.length > 0 && !loading; else noProducts">
+        <div *ngFor="let product of paginatedProducts; trackBy: trackByProductId" 
+             class="product-card bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden transform hover:-translate-y-1">
+          
+          <div class="relative group">
+            <img 
+              [src]="shopService.getMainProductImage(product)" 
+              [alt]="product.name" 
+              class="w-full h-48 sm:h-56 object-cover transition-transform duration-300 group-hover:scale-105"
+              (error)="onImageError($event)"/>
+            
+            <!-- Sale Badge -->
+            <div *ngIf="shopService.isProductOnSale(product)" 
+                 class="absolute top-2 left-2 bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded-full shadow">
+              -{{ shopService.getDiscountPercentage(product) }}%
+            </div>
+
+            <!-- Stock Status -->
+            <div class="absolute top-2 right-2">
+              <span class="px-2 py-1 text-xs rounded-full font-medium"
+                    [class.bg-green-100]="product.stock_status === 'instock'"
+                    [class.text-green-800]="product.stock_status === 'instock'"
+                    [class.bg-red-100]="product.stock_status === 'outofstock'"
+                    [class.text-red-800]="product.stock_status === 'outofstock'"
+                    [class.bg-yellow-100]="product.stock_status === 'lowstock'"
+                    [class.text-yellow-800]="product.stock_status === 'lowstock'">
+                {{ shopService.getStockStatusLabel(product) }}
+              </span>
+            </div>
+            
+            <!-- Quick View Overlay -->
+            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 flex justify-center items-center transition-all duration-300 opacity-0 group-hover:opacity-100">
+              <button 
+                (click)="openProductModal(product)" 
+                class="bg-white text-gray-800 px-4 py-2 rounded-lg shadow-md hover:bg-gray-50 transition-colors duration-200 transform translate-y-4 group-hover:translate-y-0">
+                <i class="fas fa-eye mr-2"></i>Quick View
+              </button>
+            </div>
+          </div>
+
+          <!-- inside product-card (replace the original Add to Cart + heart if present) -->
+<div class="p-4">
+  <h3 class="font-semibold text-gray-800 mb-2 line-clamp-2 hover:text-blue-600 transition-colors duration-200">
+    {{ product.name }}
+  </h3>
+
+  <!-- Rating -->
+  <div class="flex items-center mb-3">
+    <div class="flex items-center text-sm text-yellow-500 mr-2">
+      <i *ngFor="let star of generateStars(4.5)" class="fas fa-star text-xs mr-1"></i>
+    </div>
+    <span class="text-xs text-gray-500">(4.5)</span>
+  </div>
+
+  <!-- Price -->
+  <div class="mb-4">
+    <ng-container *ngIf="shopService.isProductOnSale(product); else regularPrice">
+      <div class="flex items-center space-x-2">
+        <span class="line-through text-gray-500 text-sm">${{ product.price }}</span>
+        <span class="text-lg font-bold text-red-600">${{ product.sale_price }}</span>
+      </div>
+    </ng-container>
+    <ng-template #regularPrice>
+      <span class="text-lg font-bold text-gray-800">${{ product.price }}</span>
+    </ng-template>
+  </div>
+
+  <!-- Actions: Add to Cart + Wishlist -->
+  <div class="flex space-x-2">
+    <button
+      (click)="addToCart(product)"
+      [disabled]="product.stock_status === 'outofstock' || addingToCart[product.id]"
+      class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors duration-200 font-medium">
+      <ng-container *ngIf="!addingToCart[product.id]; else adding">
+        <i class="fas fa-shopping-cart mr-2"></i>
+        <span *ngIf="product.stock_status === 'outofstock'; else inStock">Out of Stock</span>
+        <ng-template #inStock>Add to Cart</ng-template>
+      </ng-container>
+      <ng-template #adding>
+        <i class="fas fa-spinner fa-spin mr-2"></i>Adding...
+      </ng-template>
+    </button>
+
+    <!-- Wishlist Heart -->
+    <button
+      (click)="toggleWishlist(product)"
+      [disabled]="addingToWishlist[product.id]"
+      class="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors duration-200 flex items-center justify-center">
+      <ng-container *ngIf="!addingToWishlist[product.id]; else heartLoading">
+        <i [ngClass]="isInWishlist(product.id) ? 'fas fa-heart text-red-600' : 'far fa-heart text-gray-600'"></i>
+      </ng-container>
+
+      <ng-template #heartLoading>
+        <i class="fas fa-spinner fa-spin text-gray-600"></i>
+      </ng-template>
+    </button>
+  </div>
+</div>
+
+        </div>
+      </div>
+
+      <!-- No Products Message -->
+      <ng-template #noProducts>
+        <div class="text-center py-16 text-gray-500" *ngIf="!loading">
+          <i class="fas fa-box-open text-6xl mb-4 text-gray-300"></i>
+          <h3 class="text-xl font-semibold mb-2">No products found</h3>
+          <p class="text-gray-400 mb-4">Try adjusting your filters or search terms</p>
+          <button 
+            (click)="clearAllFilters()"
+            class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200">
+            Clear All Filters
+          </button>
+        </div>
+      </ng-template>
+
+      <!-- Pagination -->
+      <div class="pagination-container mt-8 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0" 
+           *ngIf="totalPages > 1 && !loading">
+        <div class="text-sm text-gray-600">
+          Showing {{ ((currentPage - 1) * itemsPerPage) + 1 }} - {{ Math.min(currentPage * itemsPerPage, filteredProducts.length) }} 
+          of {{ filteredProducts.length }} products
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button 
+            (click)="changePage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+            class="px-3 py-2 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors duration-200">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+
+          <div class="flex space-x-1">
+            <button 
+              *ngFor="let page of getVisiblePages()"
+              (click)="changePage(page)"
+              class="px-3 py-2 border rounded-md transition-colors duration-200"
+              [class.bg-blue-600]="currentPage === page"
+              [class.text-white]="currentPage === page"
+              [class.border-blue-600]="currentPage === page"
+              [class.hover:bg-gray-50]="currentPage !== page">
+              {{ page }}
+            </button>
+          </div>
+
+          <button 
+            (click)="changePage(currentPage + 1)"
+            [disabled]="currentPage === totalPages"
+            class="px-3 py-2 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors duration-200">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4" 
+     *ngIf="showProductModal" 
+     (click)="closeProductModal()">
+  <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative" 
+       (click)="$event.stopPropagation()" 
+       *ngIf="selectedProduct">
+    
+    <button class="absolute top-4 right-4 z-10 p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition-colors duration-200" 
+            (click)="closeProductModal()">
+      <i class="fas fa-times text-gray-600"></i>
+    </button>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+      <!-- Product Image -->
+      <div class="space-y-4">
+        <div class="relative">
+          <img 
+            [src]="shopService.getMainProductImage(selectedProduct)" 
+            [alt]="selectedProduct.name" 
+            class="rounded-lg w-full h-64 md:h-96 object-cover"/>
+          
+          <div *ngIf="shopService.isProductOnSale(selectedProduct)" 
+               class="absolute top-4 left-4 bg-red-500 text-white text-sm font-semibold px-3 py-1 rounded-full">
+            -{{ shopService.getDiscountPercentage(selectedProduct) }}% OFF
+          </div>
+        </div>
+        
+        <!-- Additional Images (if available) -->
+        <div *ngIf="selectedProduct.images && selectedProduct.images.length > 1" 
+             class="flex space-x-2 overflow-x-auto">
+          <img *ngFor="let image of selectedProduct.images.slice(1, 5)" 
+               [src]="image" 
+               [alt]="selectedProduct.name"
+               class="w-16 h-16 object-cover rounded border cursor-pointer hover:opacity-80 transition-opacity duration-200"/>
+        </div>
+      </div>
+
+      <!-- Product Details -->
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">{{ selectedProduct.name }}</h2>
+          
+          <!-- Category Badge -->
+          <span class="inline-block bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm font-medium mb-4">
+            {{ selectedProduct.category?.name }}
+          </span>
+          
+          <p class="text-gray-600 leading-relaxed">{{ selectedProduct.description }}</p>
+        </div>
+
+        <!-- Rating -->
+        <div class="flex items-center space-x-2">
+          <div class="flex items-center text-yellow-500">
+            <i *ngFor="let star of generateStars(4.5)" class="fas fa-star text-sm mr-1"></i>
+          </div>
+          <span class="text-sm text-gray-500">(4.5 stars • 123 reviews)</span>
+        </div>
+
+        <!-- Price -->
+        <div class="py-4 border-t border-b">
+          <ng-container *ngIf="shopService.isProductOnSale(selectedProduct); else modalRegularPrice">
+            <div class="flex items-center space-x-3">
+              <span class="line-through text-gray-500 text-lg">${{ selectedProduct.price }}</span>
+              <span class="text-3xl font-bold text-red-600">${{ selectedProduct.sale_price }}</span>
+              <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm font-medium">
+                Save {{ shopService.getDiscountPercentage(selectedProduct) }}%
+              </span>
+            </div>
+          </ng-container>
+          <ng-template #modalRegularPrice>
+            <span class="text-3xl font-bold text-gray-800">${{ selectedProduct.price }}</span>
+          </ng-template>
+        </div>
+
+        <!-- Stock Status -->
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-medium">Stock Status:</span>
+          <span class="px-2 py-1 text-xs rounded-full font-medium"
+                [class.bg-green-100]="selectedProduct.stock_status === 'instock'"
+                [class.text-green-800]="selectedProduct.stock_status === 'instock'"
+                [class.bg-red-100]="selectedProduct.stock_status === 'outofstock'"
+                [class.text-red-800]="selectedProduct.stock_status === 'outofstock'"
+                [class.bg-yellow-100]="selectedProduct.stock_status === 'lowstock'"
+                [class.text-yellow-800]="selectedProduct.stock_status === 'lowstock'">
+            {{ shopService.getStockStatusLabel(selectedProduct) }}
+          </span>
+        </div>
+
+        <!-- Product Info -->
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <span class="font-medium text-gray-700">SKU:</span>
+            <span class="text-gray-600 ml-1">{{ selectedProduct.sku || 'N/A' }}</span>
+          </div>
+          <div *ngIf="selectedProduct.weight">
+            <span class="font-medium text-gray-700">Weight:</span>
+            <span class="text-gray-600 ml-1">{{ selectedProduct.weight }} {{ selectedProduct.weight_unit }}</span>
+          </div>
+        </div>
+
+        <!-- Add to Cart -->
+        <div class="flex space-x-3 pt-4">
+          <button 
+            (click)="addToCart(selectedProduct)" 
+            [disabled]="selectedProduct.stock_status === 'outofstock' || addingToCart[selectedProduct.id]"
+            class="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors duration-200 font-medium">
+            <ng-container *ngIf="!addingToCart[selectedProduct.id]; else modalAdding">
+              <i class="fas fa-shopping-cart mr-2"></i>
+              <span *ngIf="selectedProduct.stock_status === 'outofstock'; else modalInStock">Out of Stock</span>
+              <ng-template #modalInStock>Add to Cart</ng-template>
+            </ng-container>
+            <ng-template #modalAdding>
+              <i class="fas fa-spinner fa-spin mr-2"></i>Adding...
+            </ng-template>
+          </button>
+          
+          <button class="px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-200">
+            <i class="fas fa-heart text-gray-600"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div *ngIf="showToast" 
+     class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300"
+     [class.translate-y-0]="showToast"
+     [class.translate-y-full]="!showToast">
+  <div class="flex items-center space-x-2">
+    <i class="fas fa-check-circle"></i>
+    <span>{{ toastMessage }}</span>
+  </div>
+</div>

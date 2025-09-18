@@ -1,0 +1,54 @@
+<!-- Overlay -->
+<div class="wishlist-overlay p-4" *ngIf="isOpen" (click)="toggleWishlist()"></div>
+
+<!-- Wishlist Popup -->
+<div class="wishlist-popup h-[calc(100vh-50px)] mt-[22px] mb-[22px] overflow-y-auto card animate-fadeInRight" *ngIf="isOpen">
+  <!-- Header -->
+  <div class="wishlist-header row">
+    <h3 class="col">
+      <i class="fas fa-heart"></i> My Wishlist
+    </h3>
+    <button class="btn btn-primary" (click)="toggleWishlist()">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-muted">Loading...</div>
+
+  <!-- Items -->
+  <div *ngIf="!loading && wishlist && wishlist.items.length > 0; else emptyWishlist">
+    <div class="wishlist-items">
+      <div class="wishlist-item row" *ngFor="let item of wishlist.items">
+        <img
+          [src]="getItemImage(item)"
+          alt="Product image"
+          class="w-16 h-16 object-cover rounded"
+        />
+
+        <div class="col">
+          <h4>{{ getItemName(item) }}</h4>
+          <div class="text-muted">{{ getItemPrice(item) }} $</div>
+        </div>
+
+        <div class="wishlist-actions">
+          <button class="btn btn-primary" (click)="removeItem(item)">
+            <i class="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="wishlist-footer row mt-4">
+      <button class="btn btn-primary" (click)="clearWishlist()">
+        <i class="fas fa-trash-alt"></i> Clear Wishlist
+      </button>
+    </div>
+  </div>
+
+  <!-- Empty -->
+  <ng-template #emptyWishlist>
+    <div class="text-muted">Your wishlist is empty</div>
+  </ng-template>
+</div>

@@ -1,0 +1,67 @@
+/* home.component.scss */
+
+// Import Swiper styles
+@import 'swiper/css';
+@import 'swiper/css/pagination';
+@import 'swiper/css/autoplay';
+
+.swiper-container {
+  position: relative;
+  
+  .product-swiper {
+    padding-bottom: 50px; // Space for pagination dots
+    
+    swiper-slide {
+      height: auto;
+      
+      .bg-white {
+        height: 100%;
+      }
+    }
+    
+    // Custom pagination
+    ::ng-deep .swiper-pagination {
+      bottom: 10px;
+      
+      .swiper-pagination-bullet {
+        background-color: #f472b6;
+        opacity: 0.5;
+        
+        &.swiper-pagination-bullet-active {
+          opacity: 1;
+          background-color: #ec4899;
+        }
+      }
+    }
+  }
+}
+
+// Utility class for text clamping
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Loading spinner enhancement
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 640px) {
+  .product-swiper {
+    padding-bottom: 40px;
+  }
+}
